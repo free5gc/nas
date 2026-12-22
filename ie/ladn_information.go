@@ -16,33 +16,37 @@ type DNN_TAI struct {
 
 // UnmarshalBinary handles the value part, not including IEI and length.
 func (i *LADNInfo) UnmarshalBinary(b []byte) error {
-	ttlLen := uint8(len(b))
-	ofs := uint8(0)
+	ttlLen := len(b)
+	ofs := 0
 
 	for ofs < ttlLen {
 		var tmpDT DNN_TAI
 
-		if dnnLen := b[ofs]; dnnLen == 0 || (ofs+1+dnnLen) > ttlLen {
+		dnnLen := int(b[ofs])
+		if dnnLen == 0 || ofs+1+dnnLen > ttlLen {
 			return errors.Errorf("LADNInfo UnmarshalBinary: ofs=%d, dnnLen=%d, ttlLen=%d",
 				ofs, dnnLen, ttlLen)
-		} else {
-			ofs += 1
-			if err := tmpDT.DNN.UnmarshalBinary(b[ofs : ofs+dnnLen]); err != nil {
-				return errors.Wrap(err, "LADNInfo DNN UnmarshalBinary")
-			}
-			ofs += dnnLen
 		}
+		ofs++
+		if err := tmpDT.DNN.UnmarshalBinary(b[ofs : ofs+dnnLen]); err != nil {
+			return errors.Wrap(err, "LADNInfo DNN UnmarshalBinary")
+		}
+		ofs += dnnLen
 
-		if taiLen := b[ofs]; taiLen == 0 || (ofs+1+taiLen) > ttlLen {
+		if ofs >= ttlLen {
+			return errors.Errorf("LADNInfo UnmarshalBinary: missing TAI length at ofs=%d, ttlLen=%d",
+				ofs, ttlLen)
+		}
+		taiLen := int(b[ofs])
+		if taiLen == 0 || ofs+1+taiLen > ttlLen {
 			return errors.Errorf("LADNInfo UnmarshalBinary: ofs=%d, taiLen=%d, ttlLen=%d",
 				ofs, taiLen, ttlLen)
-		} else {
-			ofs += 1
-			if err := tmpDT.TrackingAreaIdList5GS.UnmarshalBinary(b[ofs : ofs+taiLen]); err != nil {
-				return errors.Wrap(err, "LADNInfo TAID List UnmarshalBinary")
-			}
-			ofs += taiLen
 		}
+		ofs++
+		if err := tmpDT.TrackingAreaIdList5GS.UnmarshalBinary(b[ofs : ofs+taiLen]); err != nil {
+			return errors.Wrap(err, "LADNInfo TAID List UnmarshalBinary")
+		}
+		ofs += taiLen
 
 		i.DnnTai = append(i.DnnTai, tmpDT)
 	}

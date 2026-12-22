@@ -159,6 +159,22 @@ func TestLADNInfoUnmarshalBinary(t *testing.T) {
 			name:  "Negative Case 1",
 			input: []byte{0x76},
 		},
+		{
+			name:  "Negative Case 2 - DNN length wraps in uint8 arithmetic",
+			input: []byte{0xff},
+		},
+		{
+			name: "Negative Case 3 - TAI length wraps in uint8 arithmetic",
+			input: []byte{
+				0x04,
+				0x03, 0x61, 0x62, 0x63,
+				0xff,
+			},
+		},
+		{
+			name:  "Negative Case 4 - missing TAI length after DNN",
+			input: []byte{0x02, 0x01, 0x61},
+		},
 	}
 
 	for _, tc := range testCases {
@@ -170,6 +186,59 @@ func TestLADNInfoUnmarshalBinary(t *testing.T) {
 				require.Equal(t, tc.expected, ie)
 			} else {
 				require.Error(t, err)
+			}
+		})
+	}
+}
+
+func TestLADNInfoUnmarshalBinaryLongPayload(t *testing.T) {
+	t.Parallel()
+
+	// A LADN information IE may be up to 1715 octets (TS 24.501 9.11.3.30),
+	// so the total length does not fit in one octet.
+	testCases := []struct {
+		name         string
+		entry        []byte
+		entryCount   int
+		taiCountEach int
+	}{
+		{
+			name: "260 octets",
+			entry: []byte{
+				0x04,
+				0x03, 0x61, 0x62, 0x63,
+				0x07,
+				0x00, 0x13, 0x00, 0x13, 0x00, 0x00, 0x01,
+			},
+			entryCount:   20,
+			taiCountEach: 1,
+		},
+		{
+			name: "256 octets",
+			entry: []byte{
+				0x04,
+				0x03, 0x61, 0x62, 0x63,
+				0x0A,
+				0x01, 0x13, 0x00, 0x13, 0x00, 0x00, 0x01, 0x12, 0x34, 0x56,
+			},
+			entryCount:   16,
+			taiCountEach: 2,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			var input []byte
+			for i := 0; i < tc.entryCount; i++ {
+				input = append(input, tc.entry...)
+			}
+
+			ie := new(LADNInfo)
+			require.NoError(t, ie.UnmarshalBinary(input))
+			require.Len(t, ie.DnnTai, tc.entryCount)
+			for _, dnnTai := range ie.DnnTai {
+				require.Equal(t, "abc", dnnTai.Value)
+				require.Len(t, dnnTai.TAI, tc.taiCountEach)
 			}
 		})
 	}
