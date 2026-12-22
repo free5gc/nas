@@ -71,6 +71,14 @@ func TestNwNameUnmarshalBinary(t *testing.T) {
 				TextStr:      "1234567890abcdefghijklmnopqrstuzwxyx",
 			},
 		},
+		{
+			name:  "invalid spare bits with empty text",
+			input: []byte{0x07},
+		},
+		{
+			name:  "invalid spare bits with empty text and Ext bit set",
+			input: []byte{0x87},
+		},
 	}
 
 	for _, tc := range testCases {
