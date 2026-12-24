@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestIntegrityProtectionMaxDataRateUnmarshalBinary(t *testing.T) {
@@ -63,5 +64,19 @@ func TestIntegrityProtectionMaxDataRateUnmarshalBinary(t *testing.T) {
 			}
 			assert.Equal(t, out, tc.out, "")
 		})
+	}
+}
+
+func TestIntegrityProtectionMaxDataRateUnmarshalBinaryShortPayload(t *testing.T) {
+	t.Parallel()
+
+	for _, input := range [][]byte{
+		{},
+		{0x2E},
+	} {
+		var ie IntegrityProtectionMaxDataRate
+		err := ie.UnmarshalBinary(input)
+		require.ErrorContains(t, err, "IntegrityProtectionMaxDataRate")
+		require.Equal(t, IntegrityProtectionMaxDataRate{}, ie)
 	}
 }

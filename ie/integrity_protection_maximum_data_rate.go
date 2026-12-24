@@ -1,5 +1,7 @@
 package ie
 
+import "github.com/pkg/errors"
+
 // IntegrityProtectionMaxDataRate is detailed in
 // 9.11.4.7 Integrity protection maximum data rate, 24.501
 type IntegrityProtectionMaxDataRate struct {
@@ -8,6 +10,9 @@ type IntegrityProtectionMaxDataRate struct {
 }
 
 func (i *IntegrityProtectionMaxDataRate) UnmarshalBinary(b []byte) error {
+	if len(b) < 2 {
+		return errors.Errorf("The IntegrityProtectionMaxDataRate IE length(%d) is incorrect", len(b))
+	}
 	i.Uplink = b[0]
 	i.Downlink = b[1]
 	return nil
