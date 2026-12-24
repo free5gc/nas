@@ -55,6 +55,11 @@ func decodeStrByCodeScheme(
 	switch codeScheme {
 	case CodeScheme_Default:
 		numRealBits := len(bs)*8 - int(numSpareBitsInLastOctet)
+		if numRealBits < 0 {
+			return "", errors.Errorf(
+				"decodeStrByCodeScheme(): Number of spare bits (%d) exceeds the text string bits (%d)",
+				numSpareBitsInLastOctet, len(bs)*8)
+		}
 		if numRealBits%7 != 0 {
 			return "", errors.Errorf(
 				"decodeStrByCodeScheme(): Value leads to a Text String whose length is not a multiple of 7 bits")
