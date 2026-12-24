@@ -309,14 +309,15 @@ func (d *QosFlowDesc) unmarshalParams(b []byte) (int, error) {
 	ttlLen := len(b)
 	ofs := 0
 
-	minParamCtntLen := 3
-	// for ofs+minParamCtntLen <= ttlLen {
-	if ofs+minParamCtntLen > ttlLen {
+	// A parameter consists of a 2-octet header (identifier and length)
+	// followed by 'length' octets of parameter contents.
+	const paramHeaderLen = 2
+	if ofs+paramHeaderLen > ttlLen {
 		return 0, errors.Errorf("QFD unmarshalParams() bad ofs(%d) + ttlLen=%d",
 			ofs, ttlLen)
 	}
 	length := int(b[ofs+1])
-	if ofs+length > ttlLen {
+	if ofs+paramHeaderLen+length > ttlLen {
 		return 0, errors.Errorf("QFD unmarshalParams() bad ofs(%d) + length (%d), ttlLen=%d",
 			ofs, length, ttlLen)
 	}

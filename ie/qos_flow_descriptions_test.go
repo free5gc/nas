@@ -158,6 +158,48 @@ func TestQosFlowDescsUnmarshalBinary(t *testing.T) {
 			},
 		},
 		{
+			name: "Negative Case - Create GFBR uplink, param content is truncated",
+			input: []byte{
+				0x01, 0x20, 0x41,
+				0x02, 0x03, 0x06,
+			},
+		},
+		{
+			name: "Negative Case - Create GFBR downlink, param content is truncated",
+			input: []byte{
+				0x01, 0x20, 0x41,
+				0x03, 0x03, 0x06,
+			},
+		},
+		{
+			name: "Negative Case - Create MFBR downlink, param content is truncated",
+			input: []byte{
+				0x01, 0x20, 0x41,
+				0x05, 0x03, 0x10,
+			},
+		},
+		{
+			name: "Negative Case - Create AvgWin, param content is truncated",
+			input: []byte{
+				0x01, 0x20, 0x41,
+				0x06, 0x02, 0x00,
+			},
+		},
+		{
+			name: "Negative Case - Truncated GFBR downlink after QFD header",
+			input: []byte{
+				0x9d, 0x04, 0x01,
+				0x03, 0x03, 0xff,
+			},
+		},
+		{
+			name: "Negative Case - Truncated unsupported parameter is rejected",
+			input: []byte{
+				0x01, 0x20, 0x41,
+				0x08, 0x03, 0xaa,
+			},
+		},
+		{
 			name: "Negative Case - Create GFBR/MFBR UL/DL, AvgWin, 3 * EPSBearerId, bad # of param content",
 			input: []byte{
 				0x01, 0x20, 0x4A, // 0x01, 0x20, 0x48,
